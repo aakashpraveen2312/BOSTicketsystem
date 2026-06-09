@@ -1,0 +1,122 @@
+﻿body {
+    font-size:16px;
+}
+
+:root {
+    --navbar-color: #f5f7fb;
+    --navbar-font-color: #000000;
+    --General-btn-color1: #6ED3D0;
+    --General-btn-color2: #F0A72D;
+    --navbar-brand-color: #754599;
+    --searchinput: all 0.3s ease;
+    --table-header: #2888bb;
+    --breadcrumb-bg: #F0F0F0;
+}
+/* Set padding to keep content from hitting the edges */
+.body-content {
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+/* Override the default bootstrap behavior where horizontal description lists 
+   will truncate terms that are too long to fit in the left column 
+*/
+.dl-horizontal dt {
+    white-space: normal;
+}
+
+/* Set width on the form input elements since they're 100% wide by default */
+input,
+select,
+textarea {
+    max-width: 280px;
+}
+
+/*LOGOUT MODAL*/
+div#staticBackdrop {
+    background: var(--navbar-color) !important;
+    color: var(--navbar-font-color);
+    font-weight: 400;
+}
+
+    div#staticBackdrop h4 {
+        font-weight: 600;
+        font-size:18px;
+    }
+
+input#confirmLogoutBtn{
+    padding:6px 10px;
+    font-size:15px;
+    border-radius:4px;
+}
+
+input#cancelButton {
+    padding: 6px 10px;
+    font-size: 15px;
+    border-radius: 4px;
+}
+/*LOGOUT MODAL*/
+
+
+/*GENERAL button (SAVE AND CANCEL)*/
+.btn-default1 {
+    background-color: var(--General-btn-color1);
+    width: 65px;
+    padding: 5px;
+    color: white;
+    border: var(--General-btn-color1);
+    font-size: 12px;
+}
+
+.btn-default2 {
+    background-color: var(--General-btn-color2);
+    width: 75px;
+    padding: 5px;
+    color: white;
+    border: var(--General-btn-color2);
+    font-size: 12px;
+}
+
+.btn-default1:hover {
+    background-color: var(--General-btn-color1);
+}
+
+.btn-default2:hover {
+    background-color: var(--General-btn-color2);
+}
+/*GENERAL button (SAVE AND CANCEL)*/
+
+.username {
+    color: var(--navbar-brand-color);
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.inputcustom {
+    height: 50%;
+    width: 100%;
+    /*margin-top: 22px;*/
+    background-color: transparent;
+    font-size: 17px;
+    font-weight: 500;
+    transition: var(--searchinput);
+    border: none;
+    border-bottom: 2px solid #3498db;
+    outline: none;
+    float: none;
+}
+
+
+/*for TABLE*/
+#ticketTable1{
+    overflow-x:auto;
+}
+
+th.grid-header {
+    color:var(--table-header) ;
+}
+
+.breadcrumb {
+    background-color: var(--breadcrumb-bg) !important;
+}

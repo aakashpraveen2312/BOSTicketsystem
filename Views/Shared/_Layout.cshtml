@@ -1,0 +1,325 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BOS - Ticket System</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <!-- Box Icons -->
+    <link href='https://unpkg.com/boxicons@2.1.1/css/boxicons.min.css' rel='stylesheet'>
+    <!-- Google Font: DM Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <!-- Side bar and Top bar Css -->
+    <link href="~/Content/UISidebarLayout.css" rel="stylesheet" />
+    <!-- List view Css -->
+    <link href="~/Content/UIListView.css" rel="stylesheet" />
+
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    <!-- ═══════════════════════════════════
+         PRELOADER
+    ═══════════════════════════════════ -->
+    <div id="preloader">
+        <div class="pre-spinner">
+            <div class="pre-icon"><i class="bi bi-ticket-perforated-fill"></i></div>
+        </div>
+
+    </div>
+    <!-- Sidebar Backdrop (mobile) -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+
+    <!-- ─── SIDEBAR ─── -->
+    <nav id="sidebar">
+        <!-- Brand / Logo -->
+        <a class="sidebar-brand">
+            @if (Session["Logo"] != null)
+            {
+                <img src="data:image/png;base64,@Session["Logo"]" alt="Logo" class="brand-logo" />
+            }
+            else
+            {
+                <div class="brand-icon"><i class="bi bi-ticket-perforated-fill"></i></div>
+            }
+            <span class="brand-text">BOS - TICKET SYSTEM</span>
+        </a>
+
+        <div class="sidebar-scroll">
+
+            <!-- OVERVIEW -->
+            <div class="nav-section-label">Configurations</div>
+
+            <a href="@Url.Action("LocationList", "Location")" class="nav-item-link">
+                <i class="bi bi-geo-alt nav-icon"></i>
+                <span class="nav-label">Location</span>
+            </a>
+
+
+            <a href="@Url.Action("Index", "Companyinfo", new { id = Session["CompanyId"] })" class="nav-item-link">
+                <i class="bi bi-buildings nav-icon"></i>
+                <span class="nav-label">Company Info</span>
+            </a>
+
+        </div>
+
+        <!-- Logout -->
+        <div class="sidebar-footer">
+            <a href="@Url.Action("Index", "Login")" class="nav-item-link">
+                <i class="bi bi-box-arrow-left nav-icon"></i>
+                <span class="nav-label">Logout</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- ─── MAIN WRAPPER ─── -->
+    <div id="main-wrapper">
+
+        <!-- TOPBAR -->
+        <header id="topbar">
+            <button class="topbar-toggle" onclick="toggleSidebar()" title="Toggle Sidebar">
+                <i class="bi bi-list"></i>
+            </button>
+
+            <div class="topbar-page">
+                <h1 id="pageTitle">@ViewBag.PageTitle</h1>
+                <p id="pageSubtitle">@ViewBag.PageSubtitle</p>
+            </div>
+
+            <div class="topbar-actions">
+                <!-- User pill -->
+                <div class="topbar-user">
+                    <div class="user-avatar-initials">
+                        @if (Session["UserName"] != null)
+                        {@(Session["UserName"].ToString().Length > 0 ? Session["UserName"].ToString().Substring(0, 1).ToUpper() : "U") @(Session["UserName"].ToString().Contains(" ") ? Session["UserName"].ToString().Split(' ')[1].Substring(0, 1).ToUpper() : "") }
+                        else
+                        {
+                            @:U
+                        }
+                    </div>
+                    <div class="user-info d-none d-sm-block">
+                        <div class="user-name"> @(Session["UserName"] != null ? Session["UserName"].ToString() : "User")</div>
+                        <div class="user-role"> @(Session["Role"] != null ? Session["Role"].ToString().ToUpper() : "")</div>
+                    </div>
+                </div>
+
+            </div>
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <main class="page-content">
+            @RenderBody()
+        </main>
+
+    </div><!-- /main-wrapper -->
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        /* ══════════════════════════════
+           PRELOADER
+        ══════════════════════════════ */
+        const preloader = document.getElementById('preloader');
+
+        /* ══════════════════════════════
+           HIDE LOADER AFTER PAGE LOAD
+        ══════════════════════════════ */
+        window.addEventListener('load', function () {
+
+            setTimeout(function () {
+
+                preloader.classList.add('hide');
+
+                preloader.addEventListener('transitionend', function () {
+
+                    preloader.style.display = 'none';
+
+                }, { once: true });
+
+            }, 300);
+
+        });
+
+        /* ══════════════════════════════
+           FIX BROWSER BACK/FORWARD
+        ══════════════════════════════ */
+        window.addEventListener('pageshow', function () {
+
+            preloader.classList.add('hide');
+            preloader.style.display = 'none';
+
+        });
+
+        /* ══════════════════════════════
+           SHOW LOADER ON LINKS / FORMS
+        ══════════════════════════════ */
+        document.addEventListener('DOMContentLoaded', function () {
+
+            /* LINKS */
+            document.querySelectorAll('a[href]').forEach(link => {
+
+                link.addEventListener('click', function () {
+
+                    // IGNORE DELETE POPUP LINKS
+                    if (this.classList.contains('no-loader')) {
+                        return;
+                    }
+
+                    const href = this.getAttribute('href');
+
+                    // Ignore empty/js/anchor links
+                    if (
+                        !href ||
+                        href === '#' ||
+                        href.startsWith('javascript') ||
+                        href.startsWith('mailto:') ||
+                        href.startsWith('tel:') ||
+                        this.hasAttribute('target')
+                    ) {
+                        return;
+                    }
+
+                    // Ignore same page navigation
+                    const currentPath = window.location.pathname.toLowerCase();
+                    const linkPath = new URL(href, window.location.origin)
+                        .pathname
+                        .toLowerCase();
+
+                    if (currentPath === linkPath) {
+                        return;
+                    }
+
+                    preloader.classList.remove('hide');
+                    preloader.style.display = 'flex';
+
+                });
+
+            });
+
+            /* FORMS */
+            document.querySelectorAll('form').forEach(form => {
+
+                form.addEventListener('submit', function () {
+
+                    // Skip AJAX forms
+                    if (this.classList.contains('no-preloader')) {
+                        return;
+                    }
+
+                    setTimeout(() => {
+
+                        preloader.classList.remove('hide');
+                        preloader.style.display = 'flex';
+
+                    }, 100);
+
+                });
+
+            });
+
+        });
+
+        /* ══════════════════════════════
+           SIDEBAR TOGGLE
+        ══════════════════════════════ */
+        // ── Sidebar toggle logic ──
+        const sidebar = document.getElementById('sidebar');
+        const mainWrapper = document.getElementById('main-wrapper');
+        const topbar = document.getElementById('topbar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        const isMobile = () => window.innerWidth < 992;
+
+        function toggleSidebar() {
+            if (isMobile()) {
+                sidebar.classList.toggle('mobile-open');
+                backdrop.style.display = sidebar.classList.contains('mobile-open') ? 'block' : 'none';
+            } else {
+                sidebar.classList.toggle('collapsed');
+                const w = sidebar.classList.contains('collapsed')
+                    ? 'var(--sidebar-collapsed-width)'
+                    : 'var(--sidebar-width)';
+                mainWrapper.style.marginLeft = w;
+                topbar.style.left = w;
+            }
+        }
+
+        // Close mobile sidebar on resize to desktop
+        window.addEventListener('resize', () => {
+            if (!isMobile()) {
+                sidebar.classList.remove('mobile-open');
+                backdrop.style.display = 'none';
+            }
+        });
+
+        // Active nav link
+        // ── Active nav highlight based on current URL ──
+        (function () {
+
+            const currentPath = window.location.pathname.toLowerCase();
+
+            let bestMatch = null;
+            let bestMatchLength = 0;
+
+            document.querySelectorAll('.nav-item-link').forEach(function (link) {
+
+                link.classList.remove('active');
+
+                const href = link.getAttribute('href');
+
+                // Ignore invalid links + logout
+                if (
+                    href &&
+                    href !== '#' &&
+                    !href.toLowerCase().includes('/login')
+                ) {
+
+                    const linkPath = new URL(href, window.location.origin)
+                        .pathname
+                        .toLowerCase();
+
+                    // Exact match OR proper folder match
+                    if (
+                        currentPath === linkPath ||
+                        currentPath.startsWith(linkPath + '/')
+                    ) {
+
+                        if (linkPath.length > bestMatchLength) {
+                            bestMatch = link;
+                            bestMatchLength = linkPath.length;
+                        }
+                    }
+                }
+            });
+
+            if (bestMatch) {
+                bestMatch.classList.add('active');
+            }
+
+        })();
+
+        // Chevron rotation for collapse
+        document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(btn => {
+            const target = document.querySelector(btn.getAttribute('href'));
+            if (target) {
+                target.addEventListener('show.bs.collapse', () => {
+                    const arrow = btn.querySelector('.nav-arrow');
+                    if (arrow) arrow.style.transform = 'rotate(0deg)';
+                });
+                target.addEventListener('hide.bs.collapse', () => {
+                    const arrow = btn.querySelector('.nav-arrow');
+                    if (arrow) arrow.style.transform = 'rotate(-90deg)';
+                });
+            }
+        });
+    </script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+   
+    <script src="~/Scripts/UIPagination.js"></script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

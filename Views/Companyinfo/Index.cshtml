@@ -1,0 +1,694 @@
+﻿@model BOS_TicketSystem.Models.CompanyInfo
+
+@{
+    ViewBag.Title = "Company Info";
+    ViewBag.PageTitle = "Company Info";
+}
+
+@section Styles {
+    <link href="~/Content/UIListView.css" rel="stylesheet" />
+    <style>
+
+        /* ── Tabs ───────────────────────────────── */
+        .bos-tabs {
+            display: flex;
+            gap: 4px;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 0;
+            padding: 0 20px;
+            flex-wrap: wrap;
+        }
+
+        .bos-tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 11px 18px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: color .15s, border-color .15s;
+        }
+
+        .bos-tab-btn:hover  { color: var(--primary); }
+
+        .bos-tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .bos-tab-pane { display: none; }
+        .bos-tab-pane.active { display: block; }
+
+        /* ── Tab body ───────────────────────────── */
+        .tab-body { padding: 24px; }
+
+        /* ── Section title ──────────────────────── */
+        .form-section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* ── 2-col grid ─────────────────────────── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        @@media (max-width: 640px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .form-label .req { color: #E24B4A; margin-left: 2px; }
+
+        /* ── Read-only fields ───────────────────── */
+        .form-input-auto {
+            border: 1px solid var(--border-color);
+            border-left: 3px solid #adb5bd;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 13px;
+            color: var(--text-muted);
+            background: var(--body-bg);
+            outline: none;
+            font-family: inherit;
+            width: 100%;
+            cursor: not-allowed;
+        }
+
+        /* ── Editable text ──────────────────────── */
+        .form-input-text {
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--primary);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 13px;
+            color: var(--text-dark);
+            background: #fff;
+            outline: none;
+            font-family: inherit;
+            width: 100%;
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+        .form-input-text:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99,89,210,.08);
+        }
+
+        /* ── Image upload cards ─────────────────── */
+        .img-upload-card {
+            border: 1.5px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            background: var(--body-bg);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            height: 100%;
+        }
+
+        .img-upload-card:hover { border-color: var(--primary); }
+
+        .img-upload-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .img-upload-card img {
+            width: 100%;
+            max-height: 120px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .img-upload-card input[type=file] {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .btn-dl-sample {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            background: #E1F5EE;
+            color: #085041;
+            border: 1px solid #9FE1CB;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background .12s;
+        }
+
+        .btn-dl-sample:hover { background: #9FE1CB; color: #04342C; }
+
+        /* ── Form actions ───────────────────────── */
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-save {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--primary); color: #fff; border: none;
+            border-radius: 10px; padding: 8px 22px;
+            font-size: 13px; font-weight: 600; font-family: inherit;
+            cursor: pointer; transition: background .15s;
+        }
+
+        .btn-save:hover { background: #5a4bd1; }
+
+        .btn-cancel {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--body-bg); color: var(--text-muted);
+            border: 1px solid var(--border-color); border-radius: 10px;
+            padding: 8px 22px; font-size: 13px; font-weight: 600;
+            font-family: inherit; cursor: pointer; transition: background .15s;
+        }
+
+        .btn-cancel:hover { background: var(--border-color); color: var(--text-dark); }
+
+        /* ── Auto badge ─────────────────────────── */
+        .auto-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 10px; color: #adb5bd; font-weight: 500;
+            margin-top: 3px;
+        }
+
+        /* ── Info grid (3 col for images) ────────── */
+        .img-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        @@media (max-width: 768px) {
+            .img-grid-3 { grid-template-columns: 1fr; }
+        }
+
+    </style>
+}
+
+<!-- Breadcrumb -->
+<div class="page-breadcrumb">
+    <i class="bi bi-building nav-icon" style="color:var(--primary)"></i>
+    <i class="bi bi-chevron-right"></i>
+    <span>Company Info</span>
+</div>
+
+<!-- Main Card -->
+<div class="page-card">
+
+    <!-- Card Header -->
+    <div class="page-card-header">
+        <h6 class="page-card-title">
+            <span style="width:28px;height:28px;border-radius:8px;background:#EEEDFE;
+                         display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="bi bi-building" style="font-size:14px;color:var(--primary)"></i>
+            </span>
+            Company Information
+        </h6>
+    </div>
+
+    <!-- Tabs -->
+    <div class="bos-tabs">
+        <button class="bos-tab-btn active" onclick="switchTab('info', this)">
+            <i class="bi bi-info-circle"></i> Info
+        </button>
+        <button class="bos-tab-btn" onclick="switchTab('bank', this)">
+            <i class="bi bi-bank"></i> Bank Details
+        </button>
+        <button class="bos-tab-btn" onclick="switchTab('report', this)">
+            <i class="bi bi-file-earmark-image"></i> Report
+        </button>
+    </div>
+
+    <!-- ══ TAB: INFO ══ -->
+    <div class="bos-tab-pane active" id="tab-info">
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        @Html.HiddenFor(m => m.C_RECID)
+
+        <div class="tab-body">
+
+            <p class="form-section-title">General Information</p>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label class="form-label">Code</label>
+                    @Html.TextBoxFor(m => m.C_CODE, new { @class = "form-input-auto", @readonly = "readonly", autocomplete = "off" })
+                    <span class="auto-badge"><i class="bi bi-lock"></i> Read-only</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Company Name</label>
+                    @Html.TextBoxFor(m => m.C_NAME, new { @class = "form-input-auto", @readonly = "readonly", autocomplete = "off" })
+                    <span class="auto-badge"><i class="bi bi-lock"></i> Read-only</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Mobile Number</label>
+                    @Html.TextBoxFor(m => m.C_PHONE, new { @class = "form-input-auto", @readonly = "readonly", autocomplete = "off" })
+                    <span class="auto-badge"><i class="bi bi-lock"></i> Read-only</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email ID</label>
+                    @Html.TextBoxFor(m => m.C_EMAILID, new { @class = "form-input-auto", @readonly = "readonly", autocomplete = "off" })
+                    <span class="auto-badge"><i class="bi bi-lock"></i> Read-only</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Address</label>
+                    @Html.TextBoxFor(m => m.C_ADDRESS, new { @class = "form-input-auto", @readonly = "readonly", autocomplete = "off" })
+                    <span class="auto-badge"><i class="bi bi-lock"></i> Read-only</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">App User</label>
+                    @Html.TextBoxFor(m => m.C_APPUSERNAME, new { @class = "form-input-auto", @readonly = "readonly", autocomplete = "off" })
+                    <span class="auto-badge"><i class="bi bi-lock"></i> Read-only</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Domain</label>
+                    @Html.TextBoxFor(m => m.C_DOMAIN, new { @class = "form-input-auto", @readonly = "readonly", autocomplete = "off" })
+                    <span class="auto-badge"><i class="bi bi-lock"></i> Read-only</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Web Address</label>
+                    @Html.TextBoxFor(m => m.C_WEB, new { @class = "form-input-auto", @readonly = "readonly", autocomplete = "off" })
+                    <span class="auto-badge"><i class="bi bi-lock"></i> Read-only</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Country</label>
+                    @Html.TextBoxFor(m => m.C_COUNTRY, new { @class = "form-input-auto", @readonly = "readonly", autocomplete = "off" })
+                    <span class="auto-badge"><i class="bi bi-lock"></i> Read-only</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Postal Code</label>
+                    @Html.TextBoxFor(m => m.C_PINCODE, new { @class = "form-input-auto", @readonly = "readonly", autocomplete = "off" })
+                    <span class="auto-badge"><i class="bi bi-lock"></i> Read-only</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Legend -->
+        <div class="legend-bar">
+            <div class="legend-item">
+                <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#adb5bd;flex-shrink:0;"></span>
+                <span>Read-only Field</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ══ TAB: BANK ══ -->
+    <div class="bos-tab-pane" id="tab-bank">
+
+        @using (Html.BeginForm("UpdateCompaniesBank", "Companyinfo", FormMethod.Post,
+            new { enctype = "multipart/form-data", id = "Bank-form" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+            @Html.HiddenFor(m => m.C_RECID)
+
+            <div class="tab-body">
+
+                <p class="form-section-title">Bank Details</p>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label class="form-label">Bank Name</label>
+                        @Html.TextBoxFor(m => m.C_BANKNAME, new { @class = "form-input-text", autocomplete = "off", tabindex = "1" })
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Branch Name</label>
+                        @Html.TextBoxFor(m => m.C_BRANCHNAME, new { @class = "form-input-text", autocomplete = "off", tabindex = "5" })
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Account Number</label>
+                        @Html.TextBoxFor(m => m.C_ACCOUNTNO, new { @class = "form-input-text", autocomplete = "off", tabindex = "2" })
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Holder Name</label>
+                        @Html.TextBoxFor(m => m.C_ACCOUNTNAME, new { @class = "form-input-text", autocomplete = "off", tabindex = "6" })
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">IFSC Code</label>
+                        @Html.TextBoxFor(m => m.C_IFSCCODE, new { @class = "form-input-text", autocomplete = "off", tabindex = "3" })
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Address</label>
+                        @Html.TextBoxFor(m => m.C_BANKADDRESS, new { @class = "form-input-text", autocomplete = "off", tabindex = "7" })
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Location</label>
+                        @Html.TextBoxFor(m => m.C_BANKLOCATION, new { @class = "form-input-text", autocomplete = "off", tabindex = "4" })
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Account Type</label>
+                        @Html.TextBoxFor(m => m.C_ACCOUNTTYPE, new { @class = "form-input-text", autocomplete = "off", tabindex = "8" })
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Legend -->
+            <div class="legend-bar">
+                <div class="legend-item">
+                    <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--primary);flex-shrink:0;"></span>
+                    <span>Editable Field</span>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="@Url.Action("Index","Companyinfo", new { id = Session["CompanyId"] })"
+                   class="btn-cancel">
+                    <i class="bi bi-x-lg"></i> Cancel
+                </a>
+                <button type="button" id="BanksubmitButton" class="btn-save">
+                    <i class="bi bi-floppy"></i> Save
+                </button>
+            </div>
+        }
+
+    </div>
+
+    <!-- ══ TAB: REPORT ══ -->
+    <div class="bos-tab-pane" id="tab-report">
+
+        @using (Html.BeginForm("UpdatePartyReportS", "Companyinfo", FormMethod.Post,
+            new { enctype = "multipart/form-data", id = "Report-Form" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+            <div class="tab-body">
+
+                <p class="form-section-title">Authorised Signatory</p>
+
+                <div class="form-grid" style="margin-bottom:24px;">
+
+                    <div class="form-group">
+                        <label class="form-label">Authorised Signature Name <span class="req">*</span></label>
+                        @Html.TextBoxFor(m => m.C_AUTHSIGNNAME, new
+                        {
+                            @class = "form-input-text",
+                            id = "C_AUTHSIGNNAME",
+                            autocomplete = "off",
+                            tabindex = "1",
+                            maxlength = "20",
+                            type = "text"
+                        })
+                        @Html.ValidationMessageFor(m => m.C_AUTHSIGNNAME, "", new { @class = "text-danger", style = "font-size:11px" })
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Position / Designation <span class="req">*</span></label>
+                        @Html.TextBoxFor(m => m.C_AUTHPOSITION, new
+                        {
+                            @class = "form-input-text",
+                            id = "C_AUTHPOSITION",
+                            autocomplete = "off",
+                            tabindex = "2",
+                            maxlength = "12",
+                            type = "text"
+                        })
+                        @Html.ValidationMessageFor(m => m.C_AUTHPOSITION, "", new { @class = "text-danger", style = "font-size:11px" })
+                    </div>
+
+                </div>
+
+                <p class="form-section-title">Report Images</p>
+
+                <div class="img-grid-3">
+
+                    <!-- Signature -->
+                    <div class="img-upload-card">
+                        <span class="img-upload-title">
+                            <i class="bi bi-pen" style="color:var(--primary);margin-right:4px;"></i>
+                            Authorised Signature
+                        </span>
+                        @if (!string.IsNullOrEmpty(Model.C_AUTHORIZESIGNATURE))
+                        {
+                            <img id="signPreview"
+                                 style="display:@(string.IsNullOrEmpty(ViewBag.imageSign as string) ? "none" : "block")"
+                                 src="@(string.IsNullOrEmpty(ViewBag.imageSign as string)
+                                     ? (Model.C_AUTHORIZESIGNATURE.Contains("data:image/")
+                                         ? Model.C_AUTHORIZESIGNATURE
+                                         : (Model.C_AUTHORIZESIGNATURE.StartsWith("iVBORw0KGgo")
+                                             ? "data:image/png;base64," : "data:image/jpeg;base64,") + Model.C_AUTHORIZESIGNATURE)
+                                     : "data:image/png;base64," + ViewBag.imageSign)"
+                                 alt="Signature Preview" />
+                        }
+                        else
+                        {
+                            <img id="signPreview" style="display:none;" alt="Signature Preview" />
+                            <small style="color:var(--text-muted);font-size:11px;">No signature uploaded</small>
+                        }
+                        <input type="file" id="Signimg" name="Signimg"
+                               accept="image/*"
+                               onchange="previewImage('Signimg','signPreview')" />
+                        <input type="hidden" name="ExistingSignImage" value="@ViewBag.imageSign" />
+                        <a href="~/Images/SIGN_IMG.jpg" download class="btn-dl-sample">
+                            <i class="bi bi-download"></i> Sample Signature
+                        </a>
+                    </div>
+
+                    <!-- Header -->
+                    <div class="img-upload-card">
+                        <span class="img-upload-title">
+                            <i class="bi bi-image" style="color:var(--primary);margin-right:4px;"></i>
+                            Header Image
+                        </span>
+                        @if (!string.IsNullOrEmpty(Model.C_HEADERIMAGE))
+                        {
+                            <img id="headerPreview"
+                                 style="display:@(string.IsNullOrEmpty(ViewBag.imageHeader as string) ? "none" : "block")"
+                                 src="@(string.IsNullOrEmpty(ViewBag.imageHeader as string)
+                                     ? (Model.C_HEADERIMAGE.Contains("data:image/")
+                                         ? Model.C_HEADERIMAGE
+                                         : (Model.C_HEADERIMAGE.StartsWith("iVBORw0KGgo")
+                                             ? "data:image/png;base64," : "data:image/jpeg;base64,") + Model.C_HEADERIMAGE)
+                                     : "data:image/png;base64," + ViewBag.imageHeader)"
+                                 alt="Header Preview" />
+                        }
+                        else
+                        {
+                            <img id="headerPreview" style="display:none;" alt="Header Preview" />
+                            <small style="color:var(--text-muted);font-size:11px;">No header image uploaded</small>
+                        }
+                        <input type="file" id="Headerimg" name="Headerimg"
+                               accept="image/*"
+                               onchange="previewImage('Headerimg','headerPreview')" />
+                        <input type="hidden" name="ExistingHeaderImage" value="@ViewBag.imageHeader" />
+                        <a href="~/Images/HEADER_IMG.png" download class="btn-dl-sample">
+                            <i class="bi bi-download"></i> Sample Header
+                        </a>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="img-upload-card">
+                        <span class="img-upload-title">
+                            <i class="bi bi-image" style="color:var(--primary);margin-right:4px;"></i>
+                            Footer Image
+                        </span>
+                        @if (!string.IsNullOrEmpty(Model.C_FOOTERIMAGE))
+                        {
+                            <img id="footerPreview"
+                                 style="display:@(string.IsNullOrEmpty(ViewBag.imageFooter as string) ? "none" : "block")"
+                                 src="@(string.IsNullOrEmpty(ViewBag.imageFooter as string)
+                                     ? (Model.C_FOOTERIMAGE.Contains("data:image/")
+                                         ? Model.C_FOOTERIMAGE
+                                         : (Model.C_FOOTERIMAGE.StartsWith("iVBORw0KGgo")
+                                             ? "data:image/png;base64," : "data:image/jpeg;base64,") + Model.C_FOOTERIMAGE)
+                                     : "data:image/png;base64," + ViewBag.imageFooter)"
+                                 alt="Footer Preview" />
+                        }
+                        else
+                        {
+                            <img id="footerPreview" style="display:none;" alt="Footer Preview" />
+                            <small style="color:var(--text-muted);font-size:11px;">No footer image uploaded</small>
+                        }
+                        <input type="file" id="Footerimg" name="Footerimg"
+                               accept="image/*"
+                               onchange="previewImage('Footerimg','footerPreview')" />
+                        <input type="hidden" name="ExistingFooterImage" value="@ViewBag.imageFooter" />
+                        <a href="~/Images/FOOTER_IMG.png" download class="btn-dl-sample">
+                            <i class="bi bi-download"></i> Sample Footer
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Legend -->
+            <div class="legend-bar">
+                <div class="legend-item">
+                    <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--primary);flex-shrink:0;"></span>
+                    <span>Editable Field</span>
+                </div>
+                <div class="legend-item">
+                    <i class="bi bi-image" style="color:var(--primary);font-size:14px;"></i>
+                    <span>Report Image</span>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="@Url.Action("Index","Companyinfo", new { id = Session["CompanyId"] })"
+                   class="btn-cancel">
+                    <i class="bi bi-x-lg"></i> Cancel
+                </a>
+                <button type="button" id="ReportsubmitButton" class="btn-save">
+                    <i class="bi bi-floppy"></i> Save
+                </button>
+            </div>
+        }
+
+    </div>
+
+</div>
+
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+
+    <script>
+
+        /* ── Tab switcher ─────────────────────────── */
+        function switchTab(name, btn) {
+            document.querySelectorAll('.bos-tab-pane').forEach(function (p) {
+                p.classList.remove('active');
+            });
+            document.querySelectorAll('.bos-tab-btn').forEach(function (b) {
+                b.classList.remove('active');
+            });
+            document.getElementById('tab-' + name).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        /* ── Image preview ────────────────────────── */
+        function previewImage(inputId, previewId) {
+            var fileInput = document.getElementById(inputId);
+            var preview   = document.getElementById(previewId);
+            if (fileInput && fileInput.files && fileInput.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.src           = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                preview.src           = '';
+                preview.style.display = 'none';
+            }
+        }
+
+        /* ── Bank save ────────────────────────────── */
+        $('#BanksubmitButton').on('click', function () {
+            var formData = new FormData(document.getElementById('Bank-form'));
+            $.ajax({
+                url: '@Url.Action("UpdateCompaniesBank","Companyinfo")',
+                type: 'POST',
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (response) {
+                    if (response.status === 'success') {
+                        Swal.fire({ icon: 'success', title: 'Saved', text: response.message })
+                            .then(function () {
+                                window.location.href = '@Url.Action("Index","Companyinfo", new { id = Session["CompanyId"] })';
+                            });
+                    } else {
+                        Swal.fire({ icon: 'error', title: 'Error', text: response.message });
+                    }
+                },
+                error: function () {
+                    Swal.fire({ icon: 'error', title: 'Error', text: 'Something went wrong.' });
+                }
+            });
+        });
+
+        /* ── Report save ──────────────────────────── */
+        $('#ReportsubmitButton').on('click', function () {
+            var formData = new FormData(document.getElementById('Report-Form'));
+            $.ajax({
+                url: '@Url.Action("UpdatePartyReportS","Companyinfo")',
+                type: 'POST',
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (response) {
+                    if (response.status === 'success') {
+                        Swal.fire({ icon: 'success', title: 'Saved', text: response.message })
+                            .then(function () {
+                                window.location.href = '@Url.Action("Index","Companyinfo", new { id = Session["CompanyId"] })';
+                            });
+                    } else {
+                        Swal.fire({ icon: 'error', title: 'Error', text: response.message });
+                    }
+                },
+                error: function () {
+                    Swal.fire({ icon: 'error', title: 'Error', text: 'Something went wrong.' });
+                }
+            });
+        });
+
+        /* ── Text-only input restriction ─────────── */
+        ['C_AUTHSIGNNAME', 'C_AUTHPOSITION'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', function () {
+                    this.value = this.value.replace(/[^a-zA-Z\s\.]/g, '');
+                });
+            }
+        });
+
+    </script>
+}

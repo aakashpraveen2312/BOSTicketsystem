@@ -1,0 +1,121 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="BackOffice TicketSystem">
+    <meta name="author" content="Aakash">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="~/Content/Sidemenu.css" rel="stylesheet" />
+    <link href="~/Content/Site.css" rel="stylesheet" />
+
+    @*BOOTSTRAP LINK*@
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-4Q6Gf2aSP4eDXB8Miphtr37CMZZQ5oXLH2yaXMJ2w8e2ZtHTl7GptT4jmndRuHDT" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js" integrity="sha384-j1CDi7MgGQ12Z7Qab0qlWQ/Qqz24Gc6BM0thvEMVjHnfYGF0rmFCozFSxQBxwHKO" crossorigin="anonymous"></script>
+
+    <title>@ViewBag.Title BOS-SERVICE MANAGEMENT</title>
+    @*@Styles.Render("~/Content/css")*@
+    @Scripts.Render("~/bundles/modernizr")
+</head>
+<body>
+    <div class="wrapper">
+        <nav id="sidebar" class="sidebar js-sidebar">
+            <div class="sidebar-content js-simplebar">
+                <a class="sidebar-brand" href="@Url.Action("Index", "Home")">
+                    <span class="align-middle">BOS - SERVICE MANAGEMENT</span>
+                </a>
+
+                <ul class="sidebar-nav">
+                    <li class="sidebar-header">
+                        CONFIGURATIONS
+                    </li>
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="@Url.Action("Index","Companyinfo", new { id = Session["CompanyId"] })">
+                            <i class="align-middle" data-feather="sliders"></i> <span class="align-middle">Company Info</span>
+                        </a>
+                    </li>
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="@Url.Action("LocationList","Location")">
+                            <i class="align-middle" data-feather="user"></i> <span class="align-middle">Location</span>
+                        </a>
+                    </li>
+
+
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="javascript:void(0)" type="button" data-bs-toggle="offcanvas" data-bs-target="#staticBackdrop" aria-controls="staticBackdrop" style="display:flex;">
+                            <i class='bx bx-power-off' id="logoutbutton"></i>
+                            <span class="align-middle">Logout</span>
+
+                        </a>
+                    </li>
+                </ul>
+
+
+            </div>
+        </nav>
+
+        <div class="main">
+            <nav class="navbar navbar-expand navbar-light navbar-bg">
+                <a class="sidebar-toggle js-sidebar-toggle">
+                    <i class="hamburger align-self-center"></i>
+                </a>
+
+                <div class="navbar-collapse collapse">
+                    <ul class="navbar-nav navbar-align">
+
+                        <li>
+                            <a class="nav-link  d-none d-sm-inline-block" href="#">
+                                @ViewBag.UserName
+                            </a>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0)" type="button" data-bs-toggle="offcanvas" data-bs-target="#staticBackdrop" aria-controls="staticBackdrop">
+                                <i class='bx bx-power-off' id="logoutbutton"></i> 
+                               
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+
+
+            <div class="container body-content">
+
+                @RenderBody()
+
+            </div>
+
+        </div>
+
+
+
+        <div class="offcanvas offcanvas-bottom" data-bs-backdrop="static" tabindex="-1" id="staticBackdrop" aria-labelledby="staticBackdropLabel" style="height: 150px;">
+            <div class="offcanvas-header">
+                <h5 class="offcanvas-title text-align-center" id="offcanvasBottomLabel"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body d-flex flex-column justify-content-center align-items-center">
+                <h4>Are you sure you want to log out?</h4>
+            </div>
+            <div class="offcanvas-footer d-flex justify-content-center">
+                <input type="button" class="btn btn-success me-3" id="confirmLogoutBtn" value="Confirm" tabindex="1">
+                <input type="button" class="btn btn-danger" data-bs-dismiss="offcanvas" value="Cancel" tabindex="2" id="cancelButton">
+            </div>
+        </div>
+    </div>
+
+
+    <script src="~/Scripts/Sidemenu.js"></script>
+    <script src="~/Scripts/Logout.js"></script>
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+</body>
+</html>
